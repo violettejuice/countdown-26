@@ -57,21 +57,37 @@ canvas.addEventListener("click", () => {
         }
       }
     
-////Absolute horror that doesn't work for now.
-    /* 
+
+    
       if (segment === segments[0]) {
         segments[5].isOn = true
       }
       if (segment === segments[1]) {
-        segments[5].isOn = true
-        segments[6].isOn = true
+        segments[0].isOn = true
+        segments[2].isOn = true
       }
       if (segment === segments[2]) {
         segments[0].isOn = true
         segments[1].isOn = true
       }
+       if (segment === segments[3]) {
+        segments[4].isOn = true
+        segments[5].isOn = true
+      }
+       if (segment === segments[4]) {
+        segments[0].isOn = true
+      }
+      if (segment === segments[5]) {
+        segments[3].isOn = true
+        segments[6].isOn = true
+      }
+      if (segment === segments[6]) {
+        segments[0].isOn = true
+        segments[2].isOn = true
+        segments[4].isOn = true
+      }
 
-    */
+    
       /*
       if (segments[7].isOn) {
         segments[0].isOn = true
