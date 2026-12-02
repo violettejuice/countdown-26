@@ -90,7 +90,7 @@ function update(deltaTime) {
 
   doorPosY = math.clamp(doorPosY, -canvas.height,0);
   // door bounce bottom
-  if(doorPosY >= 0){ 
+  if(doorPosY >= 0){
     const bounce = 0.4;
     doorSpeed = doorSpeed * -bounce;
   }
@@ -99,15 +99,17 @@ function update(deltaTime) {
     const bounce = 0.2;
     doorSpeed = doorSpeed * -bounce;
   }
+  /* Finish animation?
+ if(done){
+    doorPosY = math.clamp(doorPosY, +canvas.height,0);
+   finish();
+ }
+*/
 
   console.log(doorSpeed)
 
   dragManager.update(input.getX(), input.getY(), input.isPressed())
   physics.update(deltaTime)
-
-
-
-
 
 // background
   ctx.fillStyle = "black";
@@ -118,17 +120,17 @@ function update(deltaTime) {
   ctx.lineWidth = 50;
   ctx.lineJoin = "round"
 
-  ctx.moveTo(1205, 675)                                 // left tip of the 2
-  ctx.bezierCurveTo(1205, 460, 1585, 460, 1585, 675)    // top curve of the 2
-  ctx.bezierCurveTo(1585, 773, 1498, 790, 1400, 815)    // right side, down to the middle
-  ctx.bezierCurveTo(1295, 843, 1205, 900, 1205, 1075)   // middle, down to bottom-left
+  ctx.moveTo(1205, 675)                                 
+  ctx.bezierCurveTo(1205, 460, 1585, 460, 1585, 675)    
+  ctx.bezierCurveTo(1585, 773, 1498, 790, 1400, 815)    
+  ctx.bezierCurveTo(1295, 843, 1205, 900, 1205, 1075)   
 
-  ctx.arcTo(1705, 1075, 1705, 1153, 18)   // bottom of the 2 → corner, turn down
-  ctx.arcTo(1705, 1153, 1095, 1153, 18)   // bottom-right of frame, turn left
-  ctx.arcTo(1095, 1153, 1095, 448, 18)    // bottom-left of frame, turn up
-  ctx.arcTo(1095, 448, 1705, 448, 18)     // top-left of frame, turn right
-  ctx.arcTo(1705, 448, 1705, 1018, 18)    // top-right of frame, turn down
-  ctx.lineTo(1705, 1018)                  // end of the line, leaving the gap
+  ctx.arcTo(1705, 1075, 1705, 1153, 18)   
+  ctx.arcTo(1705, 1153, 1095, 1153, 18)   
+  ctx.arcTo(1095, 1153, 1095, 448, 18)    
+  ctx.arcTo(1095, 448, 1705, 448, 18)     
+  ctx.arcTo(1705, 448, 1705, 1018, 18)    
+  ctx.lineTo(1705, 1018)                  
   
   ctx.shadowBlur = 50;
   ctx.shadowColor = "cyan";
