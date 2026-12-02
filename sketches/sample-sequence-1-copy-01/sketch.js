@@ -5,8 +5,7 @@ const { renderer, input, math, run, finish, } = createEngine()
 const { ctx, canvas } = renderer
 run(update)
 
-let lightX = -1000;
-let lightY = 1275;
+let speed = 0;
 let isFinished = false;
 let timeSinceFinish = 0;
 
@@ -53,11 +52,31 @@ function drawLights() {
 }
 */
 
-function drawLineWithBubble(x, y, length, rotation) {
+const bubbles = []
 
+function createBubble(x, y, length, rotation, speed) {
+  const bubble = {
+    x: x,
+    y: y,
+    length: length,
+    rotation: rotation,
+    speed: speed,
+    lightX: -1000      // its own position along the line
+  }
+  bubbles.push(bubble)
+  return bubble
+}
+
+createBubble(canvas.width/2, canvas.height/2 - 1000, 1000,  90, 2000)
+createBubble(canvas.width,canvas.height/2 + 500, 700, 180, 1900)
+createBubble(canvas.width/2-1000, canvas.height/2, 450, -30, 2000)
+
+function drawLineWithBubble(bubble) {
+
+//lines
   ctx.save()
-  ctx.translate(x, y)
-  ctx.rotate(math.toRadian(rotation))
+  ctx.translate(bubble.x, bubble.y)
+  ctx.rotate(math.toRadian(bubble.rotation))
 
   ctx.beginPath();
   ctx.moveTo(-canvas.width, 0)
@@ -69,9 +88,9 @@ function drawLineWithBubble(x, y, length, rotation) {
   ctx.strokeStyle = "white"
   ctx.stroke();
 
-
+//light bubble
   ctx.beginPath();
-  ctx.roundRect(lightX, -25, length, 50, [80]);
+  ctx.roundRect(bubble.lightX, -25, bubble.length, 50, [80]);
   ctx.shadowBlur = 50;
   ctx.shadowColor = "rgb(155, 54, 255)";
   ctx.fillStyle = "rgb(155, 54, 255)";
@@ -82,54 +101,22 @@ function drawLineWithBubble(x, y, length, rotation) {
 
 
 function update(dt) {
-
-
-	if(!isFinished)
-	{
-
-		if(input.isPressed()){
-
-			if(Math.abs(lightX) < 200)
-			{
-				isFinished = true;
-
-			}
-		}
-		else{
-
-			lightX += 20;
-		}
-		if (lightX > 2000) {
-			lightX = -2000;
-		}
-	}
-	else{
-		timeSinceFinish += dt;
-		lightX = math.moveTowards(lightX, 0, 3);
-
-		if(timeSinceFinish > 2)
-		{
-			finish();
-		}
-	}
-
-	drawLineWithBubble(canvas.width/2,canvas.height/2-1000,1000,90);
-	drawLineWithBubble(canvas.width/2,canvas.height/2+500,700,180);
-	drawLineWithBubble(canvas.width/2-900,canvas.height/2,450,-30);
 	
+	if (input.isPressed()) {
+		speed += 20
+	}
+
+  background()
+
+  for (const bubble of bubbles) {
+	bubble.lightX += bubble.speed * dt
+	if (bubble.lightX > canvas.width) {
+	  bubble.lightX = -bubble.length
+	}
+	drawLineWithBubble(bubble)
+  }
 
 
-//   drawPath();
-
-  
-//   for (let i = 0; i < 2; i++) {
-//     drawLights();
-//     lightX += 10;
-//   }
-//   if (lightX > canvas.width+2000) {
-// 	lightX = -200;
-//   }
-  
 }
 
 
