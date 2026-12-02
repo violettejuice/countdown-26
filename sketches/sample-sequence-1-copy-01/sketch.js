@@ -11,13 +11,14 @@ let isFinished = false;
 let timeSinceFinish = 0;
 
 
-function background() {
-  ctx.fillStyle = "white";
+
+function background(color) {
+  ctx.fillStyle = color;
   ctx.fillRect(0, 0, canvas.width, canvas.height)
 }
 
 
-function drawLineWithBubble(x, y, length, rotation) {
+function drawLineWithBubble(x, y, length, rotation, color) {
 
   ctx.save()
   ctx.translate(x, y)
@@ -28,9 +29,9 @@ function drawLineWithBubble(x, y, length, rotation) {
   ctx.lineTo(canvas.width,0)
 
   ctx.lineWidth = 50;
-  ctx.shadowBlur = 50;
+  ctx.shadowBlur = 1;
   ctx.shadowColor = "grey";
-  ctx.strokeStyle = "white"
+  ctx.strokeStyle = color;
   ctx.stroke();
 
 
@@ -48,22 +49,24 @@ function drawLineWithBubble(x, y, length, rotation) {
 canvas.addEventListener("click", () => {
 	  const mouseX = input.getX()
   	  const mouseY = input.getY()
+	 
 	  
-	  if (!isFinished && Math.abs(lightX) < 100) {
+	  if (!isFinished && Math.abs(lightX) < 500) {
 	    isFinished = true;
+	  	
+		
 	  }
+	  console.log(isFinished, lightX)
 })
 
 function update(dt) {
 
 
-	if(!isFinished)
-	{
+	if(!isFinished){
 
+		// if bubble within 100px of center canvas and mouse is pressed, finish the sketch
 		if(input.isPressed()){
-
-			if(Math.abs(lightX) < 100)
-			{
+			if(Math.abs(lightX) < 100){
 				isFinished = true;
 			}
 		}
@@ -71,12 +74,13 @@ function update(dt) {
 			// speed 20px per frame
 			lightX += 20;
 		}
-			//loop when bubble is out of the screen
+			//loop when bubble is out of canvas
 		if (lightX > 2000) {
 			lightX = -2000;
 		}
 	}
 	else{
+			//bubbles go to center canvas	
 		timeSinceFinish += dt;
 		lightX = math.moveTowards(lightX, 0, 3);
 
@@ -86,9 +90,10 @@ function update(dt) {
 		}
 	}
 
-	drawLineWithBubble(canvas.width/2,canvas.height/2-1000,1000,90);
-	drawLineWithBubble(canvas.width-350,canvas.height/2+500,700,180);
-	drawLineWithBubble(canvas.width/2-900,canvas.height/2,500,-30);
+	background("black");
+	drawLineWithBubble(canvas.width/2,canvas.height/2-1000,1000,90,"black");
+	drawLineWithBubble(canvas.width-350,canvas.height/2+500,700,180,"black");
+	drawLineWithBubble(canvas.width/2-900,canvas.height/2,500,-30,"black");
 	
 }
 
