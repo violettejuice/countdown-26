@@ -57,34 +57,32 @@ canvas.addEventListener("click", () => {
         }
       }
     
-
-    
       if (segment === segments[0]) {
-        segments[5].isOn = true
+        segments[5].isOn = !segments[5].isOn 
       }
+      
       if (segment === segments[1]) {
-        segments[0].isOn = true
-        segments[2].isOn = true
+        segments[3].isOn = !segments[3].isOn
+        segments[5].isOn = !segments[5].isOn
       }
       if (segment === segments[2]) {
-        segments[0].isOn = true
-        segments[1].isOn = true
+       
+        segments[6].isOn = !segments[6].isOn
       }
        if (segment === segments[3]) {
-        segments[4].isOn = true
-        segments[5].isOn = true
+        segments[0].isOn = !segments[0].isOn
+        segments[1].isOn = !segments[1].isOn
       }
        if (segment === segments[4]) {
-        segments[0].isOn = true
+        segments[1].isOn = !segments[1].isOn
+        segments[2].isOn = !segments[2].isOn
       }
       if (segment === segments[5]) {
-        segments[3].isOn = true
-        segments[6].isOn = true
+        segments[1].isOn = !segments[1].isOn
       }
       if (segment === segments[6]) {
-        segments[0].isOn = true
-        segments[2].isOn = true
-        segments[4].isOn = true
+        segments[1].isOn = !segments[1].isOn
+        segments[2].isOn = !segments[2].isOn
       }
 
     

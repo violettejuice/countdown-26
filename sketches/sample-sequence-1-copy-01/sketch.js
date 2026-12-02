@@ -30,9 +30,8 @@ function drawLineWithBubble(x, y, length, rotation, color, lightX) {
   ctx.moveTo(-canvas.width, 0)
   ctx.lineTo(canvas.width,0)
 
-  ctx.lineWidth = 5;
-  ctx.shadowBlur = 1;
-  ctx.shadowColor = "black";
+  ctx.lineWidth = 7;
+ 
   ctx.strokeStyle = color;
   ctx.stroke();
 
@@ -64,7 +63,7 @@ function update(dt) {
 
 	if (!isPaused) {
  		 lightX += 20;
-		 lineColor = "rgb(209, 209, 209)";
+		 lineColor = "grey";
 		 background("white");
 		 
 	}
@@ -74,14 +73,23 @@ function update(dt) {
 		
 	}
 
-	if (isPaused && lightX >= 400 && lightX <= 700) {
-		lightX = math.moveTowards(lightX, 500, 500);
+	if (isPaused && lightX >= 400 && lightX <= 600) {
+		lightX = math.moveTowards(lightX, 500, 2);
+
+		isFinished = true;
+
 	}
 
+	/*
+	if (isFinished=true && timeSinceFinish > 2) {
+		finish();
+	}
+	*/
+
 	drawLineWithBubble(canvas.width/2,canvas.height/2-1000,1000,90,lineColor, lightX);
-	console.log("lightX: ", lightX);
 	drawLineWithBubble(canvas.width-350,canvas.height/2+500,700,180,lineColor, lightX);
 	drawLineWithBubble(canvas.width/2-900,canvas.height/2,520,-30,lineColor, lightX);
+	console.log("lightX: ", lightX);
 	
 }
 
