@@ -6,10 +6,12 @@ const { ctx, canvas } = renderer
 run(update)
 
 let lightX = -1000;
-let lightY = 1275;
+let lineColor
+
 let isFinished = false;
 let timeSinceFinish = 0;
 
+let isPaused = false;
 
 
 function background(color) {
@@ -18,7 +20,7 @@ function background(color) {
 }
 
 
-function drawLineWithBubble(x, y, length, rotation, color) {
+function drawLineWithBubble(x, y, length, rotation, color, lightX) {
 
   ctx.save()
   ctx.translate(x, y)
@@ -28,9 +30,9 @@ function drawLineWithBubble(x, y, length, rotation, color) {
   ctx.moveTo(-canvas.width, 0)
   ctx.lineTo(canvas.width,0)
 
-  ctx.lineWidth = 50;
+  ctx.lineWidth = 5;
   ctx.shadowBlur = 1;
-  ctx.shadowColor = "grey";
+  ctx.shadowColor = "black";
   ctx.strokeStyle = color;
   ctx.stroke();
 
@@ -45,55 +47,41 @@ function drawLineWithBubble(x, y, length, rotation, color) {
   ctx.restore()
 }
 
-// mouse click event listener
+
 canvas.addEventListener("click", () => {
-	  const mouseX = input.getX()
-  	  const mouseY = input.getY()
-	 
-	  
-	  if (!isFinished && Math.abs(lightX) < 500) {
-	    isFinished = true;
-	  	
-		
-	  }
-	  console.log(isFinished, lightX)
-})
+  if (!isFinished) {
+	isPaused = !isPaused;
+  }
+});
+
+
 
 function update(dt) {
+	// loop if out of canvas
+	if (lightX > 2000) {
+		lightX = -2000;
+	}	
 
-
-	if(!isFinished){
-
-		// if bubble within 100px of center canvas and mouse is pressed, finish the sketch
-		if(input.isPressed()){
-			if(Math.abs(lightX) < 100){
-				isFinished = true;
-			}
-		}
-		else{
-			// speed 20px per frame
-			lightX += 20;
-		}
-			//loop when bubble is out of canvas
-		if (lightX > 2000) {
-			lightX = -2000;
-		}
+	if (!isPaused) {
+ 		 lightX += 20;
+		 lineColor = "rgb(209, 209, 209)";
+		 background("white");
+		 
 	}
-	else{
-			//bubbles go to center canvas	
-		timeSinceFinish += dt;
-		lightX = math.moveTowards(lightX, 0, 3);
-
-		if(timeSinceFinish > 2)
-		{
-			finish();
-		}
+	else {
+		lineColor = "black";
+		background("black");
+		
 	}
 
-	background("black");
-	drawLineWithBubble(canvas.width/2,canvas.height/2-1000,1000,90,"black");
-	drawLineWithBubble(canvas.width-350,canvas.height/2+500,700,180,"black");
-	drawLineWithBubble(canvas.width/2-900,canvas.height/2,500,-30,"black");
+	if (isPaused && lightX >= 400 && lightX <= 700) {
+		lightX = math.moveTowards(lightX, 500, 500);
+	}
+
+	drawLineWithBubble(canvas.width/2,canvas.height/2-1000,1000,90,lineColor, lightX);
+	console.log("lightX: ", lightX);
+	drawLineWithBubble(canvas.width-350,canvas.height/2+500,700,180,lineColor, lightX);
+	drawLineWithBubble(canvas.width/2-900,canvas.height/2,520,-30,lineColor, lightX);
 	
 }
 
