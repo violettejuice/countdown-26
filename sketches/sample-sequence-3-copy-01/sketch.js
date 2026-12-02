@@ -9,7 +9,7 @@ run(drawLights)
 
 const segments = []
 
-function createSegment(positionX, positionY, width, height, color) {
+function createSegment(positionX, positionY, width, height, color, links) {
 
   const segment = {
     x: positionX,
@@ -17,6 +17,7 @@ function createSegment(positionX, positionY, width, height, color) {
     width: width,
     height: height,
     color: color,
+    links: links,
     isOn: false
   }
 
@@ -26,17 +27,16 @@ function createSegment(positionX, positionY, width, height, color) {
 }
 
 
+createSegment(1200, 400,  400, 100, "yellow", [3, 5])     // 0
+createSegment(1200, 825,  400, 100, "yellow", [3, 5])     // 1
+createSegment(1200, 1250, 400, 100, "yellow", [4, 6])     // 2
+createSegment(1600, 500,  100, 325, "yellow", [0, 1])     // 3
+createSegment(1600, 925,  100, 325, "yellow", [1, 2])     // 4
 
+createSegment(1100, 500,  100, 325, "grey", [1])          // 5
+createSegment(1100, 925,  100, 325, "grey", [2])          // 6
+createSegment(1700, 1250, 100, 100, "grey", [])           // 7
 
-createSegment(1200, 400, 400, 100, "yellow")
-createSegment(1200, 825, 400, 100, "yellow")
-createSegment(1200, 1250, 400, 100, "yellow")
-createSegment(1600, 500, 100, 325, "yellow")
-createSegment(1600, 925, 100, 325, "yellow")
-
-createSegment(1100, 500, 100, 325, "grey")
-createSegment(1100, 925, 100, 325, "grey")
-createSegment(1700, 1250, 100, 100, "grey")
 
 // mouse click event listener
 canvas.addEventListener("click", () => {
@@ -51,69 +51,18 @@ canvas.addEventListener("click", () => {
     if (isHovered) {
       segment.isOn = !segment.isOn
 
-      if (segment === segments[7]) {
+      for (const i of segment.links) {
+        segments[i].isOn = !segments[i].isOn
+      }
+  
+
+     if (segment === segments[7]) {
         for (const other of segments) {
-        other.isOn = segment.isOn
+          other.isOn = segment.isOn
         }
       }
-    
-      if (segment === segments[0]) {
-        segments[5].isOn = !segments[5].isOn 
-      }
-      
-      if (segment === segments[1]) {
-        segments[3].isOn = !segments[3].isOn
-        segments[5].isOn = !segments[5].isOn
-      }
-      if (segment === segments[2]) {
-       
-        segments[6].isOn = !segments[6].isOn
-      }
-       if (segment === segments[3]) {
-        segments[0].isOn = !segments[0].isOn
-        segments[1].isOn = !segments[1].isOn
-      }
-       if (segment === segments[4]) {
-        segments[1].isOn = !segments[1].isOn
-        segments[2].isOn = !segments[2].isOn
-      }
-      if (segment === segments[5]) {
-        segments[1].isOn = !segments[1].isOn
-      }
-      if (segment === segments[6]) {
-        segments[1].isOn = !segments[1].isOn
-        segments[2].isOn = !segments[2].isOn
-      }
-
-    
-      /*
-      if (segments[7].isOn) {
-        segments[0].isOn = true
-        segments[1].isOn = true
-        segments[2].isOn = true
-        segments[3].isOn = true
-        segments[4].isOn = true
-        segments[5].isOn = true
-        segments[6].isOn = true
-    
-      }
-
-       if (!segments[7].isOn) {
-        segments[0].isOn = false
-        segments[1].isOn = false
-        segments[2].isOn = false
-        segments[3].isOn = false
-        segments[4].isOn = false
-        segments[5].isOn = false
-        segments[6].isOn = false
-    
-      }
-*/
-
     }
-    
-
-     
+  
   }
 })
 

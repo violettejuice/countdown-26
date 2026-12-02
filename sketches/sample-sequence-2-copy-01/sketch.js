@@ -19,8 +19,8 @@ const chain = physics.createChain({
   startPositionX: canvas.width / 2,
   startPositionY:-200 ,
   endPositionX: canvas.height,
-  endPositionY: canvas.height / 10,
-  elementCount: 16,
+  endPositionY: canvas.height / 100,
+  elementCount: 10,
   linkOptions: {
     //mode: VerletMode.Pull,
     stiffness: 1
