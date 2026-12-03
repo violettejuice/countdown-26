@@ -15,6 +15,11 @@ let isPaused = false;
 let isEnding = false;
 let hasFinished = false;
 
+// intro: lines draw themselves before the bubbles start moving
+let introProgress = 0;      // goes from 0 to 1
+const introSpeed = 0.008;   // bigger = faster intro
+let isIntro = true;
+
 
 function background(color) {
   ctx.fillStyle = color;
@@ -22,21 +27,29 @@ function background(color) {
 }
 
 
-function drawLineWithBubble(x, y, length, rotation, color, lightX) {
-	
+// lineProgress: 0 = no line, 1 = full line
+function drawLineWithBubble(x, y, length, rotation, color, lightX, lineProgress = 1, showBubble = true) {
+
 //line
   ctx.save()
   ctx.translate(x, y)
   ctx.rotate(math.toRadian(rotation))
 
+  const lineStart = -canvas.width;
+  const lineEnd = canvas.width;
   ctx.beginPath();
-  ctx.moveTo(-canvas.width, 0)
-  ctx.lineTo(canvas.width,0)
+  ctx.moveTo(lineStart, 0)
+  ctx.lineTo(lineStart + (lineEnd - lineStart) * lineProgress, 0)
 
   ctx.lineWidth = 2;
- 
+
   ctx.strokeStyle = color;
   ctx.stroke();
+
+  if (!showBubble) {
+    ctx.restore()
+    return
+  }
 
 //bubbles
   ctx.beginPath();
@@ -51,6 +64,8 @@ function drawLineWithBubble(x, y, length, rotation, color, lightX) {
 
 
 canvas.addEventListener("click", () => {
+  if (isIntro) return; // ignore clicks while the lines are appearing
+
   if (!isFinished) {
 	isPaused = !isPaused;
   } else {
@@ -61,7 +76,33 @@ canvas.addEventListener("click", () => {
 
 
 
+// eases a 0..1 value so the line starts fast and slows down at the end
+function easeOut(t) {
+	return 1 - Math.pow(1 - t, 3);
+}
+
+// each line starts a bit after the previous one (delay between 0 and 1)
+function lineProgressFor(delay) {
+	const t = (introProgress - delay) / (1 - delay);
+	return easeOut(Math.min(Math.max(t, 0), 1));
+}
+
 function update(dt) {
+	// INTRO: white canvas, lines draw in one after another, no bubbles yet
+	if (isIntro) {
+		background("white");
+		introProgress += introSpeed;
+
+		drawLineWithBubble(canvas.width/2,canvas.height/2-1000,1050,90,"grey", 0, lineProgressFor(0), false);
+		drawLineWithBubble(canvas.width-500,canvas.height/2+500,750,180,"grey", 0, lineProgressFor(0.2), false);
+		drawLineWithBubble(canvas.width/2-900,canvas.height/2,520,-30,"grey", 0, lineProgressFor(0.4), false);
+
+		if (introProgress >= 1) {
+			isIntro = false; // bubbles start moving next frame
+		}
+		return;
+	}
+
 	// loop if out of canvas (not during the ending)
 	if (!isEnding && lightX > 2000) {
 		lightX = -2000;
