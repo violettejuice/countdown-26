@@ -33,13 +33,13 @@ function createSegment(positionX, positionY, width, height, color, links) {
 }
 
 
-createSegment(1200, 400,  400, 100, "yellow", [3, 5])     // 0
-createSegment(1200, 825,  400, 100, "yellow", [3, 5])     // 1
-createSegment(1200, 1250, 400, 100, "yellow", [4, 6])     // 2
+createSegment(1200, 400,  400, 100, "yellow", [5])     // 0
+createSegment(1200, 825,  400, 100, "yellow", [3])     // 1
+createSegment(1200, 1250, 400, 100, "yellow", [6])     // 2
 createSegment(1600, 500,  100, 325, "yellow", [0, 1])     // 3
 createSegment(1600, 925,  100, 325, "yellow", [1, 2])     // 4
 
-createSegment(1100, 500,  100, 325, "grey", [1])          // 5
+createSegment(1100, 500,  100, 325, "grey", [0,1])          // 5
 createSegment(1100, 925,  100, 325, "grey", [1,2])          // 6
 createSegment(1700, 1250, 100, 100, "grey", [])           // 7
 
