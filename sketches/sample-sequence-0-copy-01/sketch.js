@@ -46,23 +46,40 @@ function background(color) {
   ctx.fillRect(0, 0, canvas.width, canvas.height)
 }
 
-function drawCircles() {
-  // glow + color are set once, they apply to every circle drawn after
-  ctx.shadowBlur = 10 * pixelRatio
-  ctx.shadowColor = "white"
-  ctx.fillStyle = "white"
+// --- Intro fade timing (in seconds)
+const FADE_DELAY = 1     // how long everything stays white
+const FADE_DURATION = 1  // how long the fade takes
+const LED_GREY = 80      // final grey of the LEDs (0 = black, 255 = white)
 
-  for (const c of circles) {
+let time = 0 // seconds since the sketch started
+
+function drawCircles(color) {
+  ctx.fillStyle = color
+
+  for (const pos of circles) {
     ctx.beginPath()
-    ctx.arc(c.x, c.y, RADIUS, 0, 2 * Math.PI)
+    ctx.arc(pos.x, pos.y, RADIUS, 0, 2 * Math.PI)
+    ctx.shadowBlur = 20
+    ctx.shadowColor = color
     ctx.fill()
   }
 }
 
 function update(dt) {
- 
-  buildGrid()
+  
+  time += Math.min(dt, 0.1)
 
-  background("black")
-  drawCircles()
+  // only rebuild when the window size changes (not every frame),
+  if (canvas.width !== gridWidth || canvas.height !== gridHeight) {
+    buildGrid()
+  }
+
+  // fade = 0 before the delay, goes 0 → 1 during the fade, stays 1 after
+  const fade = math.mapClamped(time, FADE_DELAY, FADE_DELAY + FADE_DURATION, 0, 1)
+
+  const bg = math.lerp(255, 0, fade)        // white → black
+  const led = math.lerp(255, LED_GREY, fade) // white → grey
+
+  background(`rgb(${bg}, ${bg}, ${bg})`)
+  drawCircles(`rgb(${led}, ${led}, ${led})`)
 }
