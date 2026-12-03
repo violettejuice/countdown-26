@@ -13,9 +13,9 @@ const RADIUS = 10 * pixelRatio  // size of one LED
 // --- The 0 (oval ring in the middle of the screen)
 const ZERO_WIDTH = 700 * pixelRatio
 const ZERO_HEIGHT = 1000 * pixelRatio
-const ZERO_THICKNESS = 2 * SPACING // 3 circles thick
+const ZERO_THICKNESS = 3 * SPACING // 3 circles thick
 const ZERO_SHAPE = "sharp"       // "sharp" = angled corners, "round" = oval
-const ZERO_CORNER = 0 * pixelRatio // size of the cut corners (0 = plain rectangle)
+const ZERO_CORNER = 200 * pixelRatio // size of the cut corners (0 = plain rectangle)
 
 // placeholder colors, swap them for your own
 const PALETTE = ["yellow", "cyan", "rgb(155, 54, 255)"]
@@ -122,11 +122,11 @@ function background(color) {
 // --- Intro fade timing (in seconds)
 const FADE_DELAY = 1     // how long everything stays white
 const FADE_DURATION = 1  // how long the fade takes
-const LED_GREY = 80      // final grey of the LEDs (0 = black, 255 = white)
+const LED_GREY = 50      // final grey of the LEDs (0 = black, 255 = white)
 
 // --- Hover
-const LED_HOVER_GREY = 140 // grey of the LEDs under the mouse
-const HOVER_SIZE = 1       // 1 = the mouse circle + 1 around it = 3×3 square
+const LED_HOVER_GREY = 80 // grey of the LEDs under the mouse
+const HOVER_SIZE = 2       // 1 = the mouse circle + 1 around it = 3×3 square
 
 // --- Ending (in seconds)
 const OUTRO_DELAY = 2        // wait after the last LED of the 0 is switched on
