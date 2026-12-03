@@ -158,7 +158,9 @@ function drawWhiteLeds(amount) {
   ctx.globalAlpha = 1 // reset, so it doesn't affect anything drawn after
 }
 
-function drawCircles(baseGrey) {
+// opacity: 1 = fully visible, 0 = invisible (used to fade them out at the end)
+function drawCircles(baseGrey, opacity) {
+  ctx.globalAlpha = opacity
   ctx.shadowBlur = 30
 
   for (const pos of circles) {
@@ -175,6 +177,8 @@ function drawCircles(baseGrey) {
     ctx.arc(pos.x, pos.y, RADIUS, 0, 2 * Math.PI)
     ctx.fill()
   }
+
+  ctx.globalAlpha = 1 // reset
 }
 
 function update(dt) {
@@ -213,7 +217,8 @@ function update(dt) {
   const outroBg = math.lerp(bg, 255, outro) // black → white
 
   background(grey(outroBg))
-  drawCircles(led)
+  // colored/grey LEDs (and their colored glow) fade out while the white ones fade in
+  drawCircles(led, 1 - ledsWhite)
   if (ledsWhite > 0) {
     drawWhiteLeds(ledsWhite)
   }
