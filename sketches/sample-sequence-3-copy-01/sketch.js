@@ -15,10 +15,13 @@ run(drawLights)
 
 const segments = []
 
+// shift every segment to the right so the digit looks centered (tweak to taste)
+const offsetX = 100
+
 function createSegment(positionX, positionY, width, height, color, links) {
 
   const segment = {
-    x: positionX,
+    x: positionX + offsetX,
     y: positionY,
     width: width,
     height: height,
@@ -41,7 +44,7 @@ createSegment(1600, 925,  100, 325, "yellow", [1, 2])     // 4
 
 createSegment(1100, 500,  100, 325, "grey", [0,1])          // 5
 createSegment(1100, 925,  100, 325, "grey", [1,2])          // 6
-createSegment(1700, 1250, 100, 100, "grey", [])           // 7
+
 
 
 // mouse click event listener
@@ -70,10 +73,7 @@ canvas.addEventListener("click", () => {
         }
 
         // segment 7 switched off -> fade background back to white, then finish
-        if (!segment.isOn) {
-          isEnding = true
-          fadeStart = performance.now()
-        }
+        
       }
       // all yellow segments on (by normal clicks) -> start the finish sequence
       else if (!isEnding) {
