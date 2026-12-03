@@ -14,6 +14,8 @@ const RADIUS = 10 * pixelRatio  // size of one LED
 const ZERO_WIDTH = 700 * pixelRatio
 const ZERO_HEIGHT = 1000 * pixelRatio
 const ZERO_THICKNESS = 2 * SPACING // 3 circles thick
+const ZERO_SHAPE = "sharp"       // "sharp" = angled corners, "round" = oval
+const ZERO_CORNER = 0 * pixelRatio // size of the cut corners (0 = plain rectangle)
 
 // placeholder colors, swap them for your own
 const PALETTE = ["yellow", "cyan", "rgb(155, 54, 255)"]
@@ -28,7 +30,15 @@ let gridHeight = 0
 let offsetX = 0
 let offsetY = 0
 
-// is this point on the oval ring?
+// is this point inside a rectangle with its 4 corners cut at 45°?
+// halfW / halfH = half width / half height, cut = how much each corner is cut
+function isInSharpShape(dx, dy, halfW, halfH, cut) {
+  const ax = Math.abs(dx) // Math.abs folds the 4 corners into one,
+  const ay = Math.abs(dy) // so we only need to test the bottom right one
+  return ax <= halfW && ay <= halfH && ax + ay <= halfW + halfH - cut
+}
+
+// is this point on the ring of the 0?
 function isInZero(x, y) {
   // shrink the 0 if the screen is too small for it (keeps the same proportions)
   const scale = Math.min(
@@ -46,6 +56,19 @@ function isInZero(x, y) {
   // position relative to the center of the screen
   const dx = x - canvas.width / 2
   const dy = y - canvas.height / 2
+
+  if (ZERO_SHAPE === "sharp") {
+    const cut = ZERO_CORNER * scale
+    // the inner shape gets a slightly smaller cut, so the slanted edges
+    // are as thick as the straight ones (geometry: diagonal = side × √2)
+    const innerCut = Math.max(0, cut - ZERO_THICKNESS * (2 - Math.SQRT2))
+
+    const outer = isInSharpShape(dx, dy, outerA, outerB, cut)
+    const inner = isInSharpShape(dx, dy, innerA, innerB, innerCut)
+
+    // on the ring = inside the big shape AND outside the small one
+    return outer && !inner
+  }
 
   // oval formula: result <= 1 means inside the oval, > 1 means outside
   const outer = (dx * dx) / (outerA * outerA) + (dy * dy) / (outerB * outerB)
@@ -106,7 +129,7 @@ const LED_HOVER_GREY = 140 // grey of the LEDs under the mouse
 const HOVER_SIZE = 1       // 1 = the mouse circle + 1 around it = 3×3 square
 
 // --- Ending (in seconds)
-const OUTRO_DELAY = 1        // wait after the last LED of the 0 is switched on
+const OUTRO_DELAY = 2        // wait after the last LED of the 0 is switched on
 const OUTRO_DURATION = 1.5   // how long the fade to white takes
 const OUTRO_GLOW = 80        // glow size at the very end (normal glow is 30)
 
