@@ -19,6 +19,11 @@ const chainDrop = 1000;    // how far above that it starts
 const chainSpeed = 1500;   // pixels per second
 let chainTopY = chainRestY - chainDrop;
 
+// FINISH
+let hasOpened = false;    // door reached the top at least once
+let hasClosed = false;    // ...and then came back down to the bottom
+let hasFinished = false;  // so finish() is called only once
+
 // CHAIN
 const chain = physics.createChain({
 
@@ -83,7 +88,8 @@ function update(deltaTime) {
   }
   const pullDistance = totalDistOfChain - targetDistanceOfChain;
 
-  const pullAmount = math.invLerpClamped(30,100,pullDistance);
+  // once the door has closed, pulling does nothing anymore
+  const pullAmount = hasClosed ? 0 : math.invLerpClamped(30,100,pullDistance);
   const pullForce = 15;
   const fallForce = 10;
   doorSpeed += pullAmount * -pullForce;
@@ -97,25 +103,36 @@ function update(deltaTime) {
   doorPosY = math.clamp(doorPosY, -canvas.height,0);
   // door bounce bottom
   if(doorPosY >= 0){
-    const bounce = 0.4;
+    const bounce = 0.2;
     doorSpeed = doorSpeed * -bounce;
+
+    // back at the bottom after having been opened
+    if (hasOpened) {
+      hasClosed = true;
+    }
   }
   // door bounce top
   if(doorPosY <= -canvas.height){
     const bounce = 0.2;
     doorSpeed = doorSpeed * -bounce;
+
+    hasOpened = true;
   }
-  /* Finish animation?
- if(done){
-    doorPosY = math.clamp(doorPosY, +canvas.height,0);
-   finish();
- }
-*/
 
   console.log(doorSpeed)
 
-  // chain comes down: move the fixed top point, the rest follows
-  chainTopY = math.moveTowards(chainTopY, chainRestY, chainSpeed * deltaTime);
+  // chain: comes down at the start, goes back up once the door has opened and closed
+  if (!hasClosed) {
+    chainTopY = math.moveTowards(chainTopY, chainRestY, chainSpeed * deltaTime);
+  } else {
+    chainTopY = math.moveTowards(chainTopY, chainRestY - chainDrop, chainSpeed * deltaTime);
+
+    // chain is back up: finish
+    if (chainTopY <= chainRestY - chainDrop && !hasFinished) {
+      hasFinished = true;
+      finish();
+    }
+  }
   chain.bodies[0].positionY = chainTopY;
 
   dragManager.update(input.getX(), input.getY(), input.isPressed())
