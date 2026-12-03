@@ -13,16 +13,22 @@ const dragManager = new DragManager()
 let doorPosY = 0;
 let doorSpeed = 0;
 
+// CHAIN INTRO
+const chainRestY = -200;   // where the top of the chain ends up
+const chainDrop = 1000;    // how far above that it starts
+const chainSpeed = 1500;   // pixels per second
+let chainTopY = chainRestY - chainDrop;
+
 // CHAIN
 const chain = physics.createChain({
 
   startPositionX: canvas.width / 2,
-  startPositionY:-200 ,
+  startPositionY: chainRestY - chainDrop,
   endPositionX: canvas.height,
-  endPositionY: canvas.height / 100,
+  endPositionY: canvas.height / 20 - chainDrop,
   elementCount: 10,
   linkOptions: {
-    //mode: VerletMode.Pull,
+    
     stiffness: 1
   },
   bodyOptions: {
@@ -107,6 +113,10 @@ function update(deltaTime) {
 */
 
   console.log(doorSpeed)
+
+  // chain comes down: move the fixed top point, the rest follows
+  chainTopY = math.moveTowards(chainTopY, chainRestY, chainSpeed * deltaTime);
+  chain.bodies[0].positionY = chainTopY;
 
   dragManager.update(input.getX(), input.getY(), input.isPressed())
   physics.update(deltaTime)
