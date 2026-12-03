@@ -75,6 +75,17 @@ canvas.addEventListener("click", () => {
           fadeStart = performance.now()
         }
       }
+      // all yellow segments on (by normal clicks) -> start the finish sequence
+      else if (!isEnding) {
+        const allYellowOn = segments
+          .filter((s) => s.color === "yellow")
+          .every((s) => s.isOn)
+
+        if (allYellowOn) {
+          isEnding = true
+          fadeStart = performance.now()
+        }
+      }
     }
   
   }
@@ -90,17 +101,27 @@ function background(color) {
 //Draw function
 function drawLights() {
 
+  
+
   if (fadeStart === null) fadeStart = performance.now()
   const progress = Math.min(Math.max((performance.now() - fadeStart - fadeDelay) / fadeLength, 0), 1)
 
   // intro goes 255 -> 0 (white to black), outro goes 0 -> 255 (black to white)
-  const brightness = Math.round(isEnding ? 255 * progress : 255 * (1 - progress))
+  // darkness: 0 = white, 1 = fully dark
+  const darkness = isEnding ? 1 - progress : progress
+  const brightness = Math.round(255 * (1 - darkness))
   background(`rgb(${brightness}, ${brightness}, ${brightness})`)
+
+  // off segments follow the same fade: white -> rgb(27, 27, 27) and back
+  const segmentBrightness = Math.round(255 - (255 - 27) * darkness)
 
   if (isEnding && progress === 1 && !hasFinished) {
     hasFinished = true
     finish()
   }
+
+  // at the end, all segments fade out together with the background
+  ctx.globalAlpha = isEnding ? 1 - progress : 1
 
   for (const segment of segments) {
 
@@ -115,12 +136,14 @@ function drawLights() {
       ctx.fill();
     }
     else{
-    ctx.strokeStyle = "white";
     ctx.shadowBlur = 0;
-    ctx.stroke();
+    ctx.fillStyle = `rgb(${segmentBrightness}, ${segmentBrightness}, ${segmentBrightness})`;
+    ctx.fill();
     }
 
    }
+
+  ctx.globalAlpha = 1 // reset so the background is always drawn fully opaque
 }
 
 
