@@ -4,6 +4,12 @@ import { Spring } from "countdown-utils"
 const { renderer, input, math, run, finish, } = createEngine()
 const { ctx, canvas } = renderer
 
+// background fade: white -> black at start, black -> white at the end
+const fadeDelay = 1000 // ms before the fade starts
+const fadeLength = 500 // ms the fade takes
+let fadeStart = null
+let isEnding = false  // true once segment 7 is switched off
+let hasFinished = false
 
 run(drawLights)
 
@@ -40,6 +46,8 @@ createSegment(1700, 1250, 100, 100, "grey", [])           // 7
 
 // mouse click event listener
 canvas.addEventListener("click", () => {
+  if (isEnding) return // ignore clicks once the outro has started
+
   const mouseX = input.getX()
   const mouseY = input.getY()
 
@@ -60,6 +68,12 @@ canvas.addEventListener("click", () => {
         for (const other of segments) {
           other.isOn = segment.isOn
         }
+
+        // segment 7 switched off -> fade background back to white, then finish
+        if (!segment.isOn) {
+          isEnding = true
+          fadeStart = performance.now()
+        }
       }
     }
   
@@ -71,17 +85,22 @@ function background(color) {
   ctx.fillRect(0, 0, canvas.width, canvas.height)
 }
 
-// background fade: white -> black over 1 second
-const fadeDuration = 1 // seconds
-let fadeStart = null
+
 
 //Draw function
 function drawLights() {
 
-  if (fadeStart === null) fadeStart = performance.now()+1000
-  const fadeTime = Math.min((performance.now() - fadeStart) / 500, fadeDuration)
-  const brightness = Math.round(255 * (1 - fadeTime / fadeDuration))
+  if (fadeStart === null) fadeStart = performance.now()
+  const progress = Math.min(Math.max((performance.now() - fadeStart - fadeDelay) / fadeLength, 0), 1)
+
+  // intro goes 255 -> 0 (white to black), outro goes 0 -> 255 (black to white)
+  const brightness = Math.round(isEnding ? 255 * progress : 255 * (1 - progress))
   background(`rgb(${brightness}, ${brightness}, ${brightness})`)
+
+  if (isEnding && progress === 1 && !hasFinished) {
+    hasFinished = true
+    finish()
+  }
 
   for (const segment of segments) {
 
