@@ -38,10 +38,11 @@ function drawLineWithBubble(x, y, length, rotation, color, lightX, lineProgress 
   const lineStart = -canvas.width;
   const lineEnd = canvas.width;
   ctx.beginPath();
+  
   ctx.moveTo(lineStart, 0)
   ctx.lineTo(lineStart + (lineEnd - lineStart) * lineProgress, 0)
 
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 50;
 
   ctx.strokeStyle = color;
   ctx.stroke();
@@ -93,9 +94,10 @@ function update(dt) {
 		background("white");
 		introProgress += introSpeed;
 
-		drawLineWithBubble(canvas.width/2,canvas.height/2-1000,1050,90,"grey", 0, lineProgressFor(0), false);
-		drawLineWithBubble(canvas.width-500,canvas.height/2+500,750,180,"grey", 0, lineProgressFor(0.2), false);
-		drawLineWithBubble(canvas.width/2-900,canvas.height/2,520,-30,"grey", 0, lineProgressFor(0.4), false);
+		drawLineWithBubble(canvas.width/2-900,canvas.height/2,520,-30,"rgb(237, 220, 255)", 0, lineProgressFor(0.4), false);
+		drawLineWithBubble(canvas.width/2,canvas.height/2-1000,1050,90,"rgb(237, 220, 255)", 0, lineProgressFor(0), false);
+		drawLineWithBubble(canvas.width-500,canvas.height/2+500,750,180,"rgb(237, 220, 255)", 0, lineProgressFor(0.2), false);
+		
 
 		if (introProgress >= 1) {
 			isIntro = false; // bubbles start moving next frame
@@ -121,7 +123,7 @@ function update(dt) {
 	}
 	else if (!isPaused) {
  		 lightX += 20;
-		 lineColor = "grey";
+		 lineColor = "rgb(237, 220, 255)";
 		 background("white");
 		 
 	}
