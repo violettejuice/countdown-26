@@ -12,6 +12,8 @@ let isFinished = false;
 let timeSinceFinish = 0;
 
 let isPaused = false;
+let isEnding = false;
+let hasFinished = false;
 
 
 function background(color) {
@@ -21,21 +23,22 @@ function background(color) {
 
 
 function drawLineWithBubble(x, y, length, rotation, color, lightX) {
-
+	
+//line
   ctx.save()
   ctx.translate(x, y)
   ctx.rotate(math.toRadian(rotation))
 
   ctx.beginPath();
   ctx.moveTo(-canvas.width, 0)
-  ctx.lineTo(canvas.width-500,0)
+  ctx.lineTo(canvas.width,0)
 
   ctx.lineWidth = 2;
  
   ctx.strokeStyle = color;
   ctx.stroke();
 
-
+//bubbles
   ctx.beginPath();
   ctx.roundRect(lightX, -25, length, 50, [80]);
   ctx.shadowBlur = 50;
@@ -50,18 +53,32 @@ function drawLineWithBubble(x, y, length, rotation, color, lightX) {
 canvas.addEventListener("click", () => {
   if (!isFinished) {
 	isPaused = !isPaused;
+  } else {
+	// last click: everything turns white and the light resumes
+	isEnding = true;
   }
 });
 
 
 
 function update(dt) {
-	// loop if out of canvas
-	if (lightX > 2000) {
+	// loop if out of canvas (not during the ending)
+	if (!isEnding && lightX > 2000) {
 		lightX = -2000;
 	}	
 
-	if (!isPaused) {
+	if (isEnding) {
+		lightX += 20;
+		lineColor = "white";
+		background("white");
+
+		// no looping: once the light has left the canvas, finish
+		if (lightX > 2000 && !hasFinished) {
+			hasFinished = true;
+			finish();
+		}
+	}
+	else if (!isPaused) {
  		 lightX += 20;
 		 lineColor = "grey";
 		 background("white");
@@ -73,24 +90,16 @@ function update(dt) {
 		
 	}
 
-	if (isPaused && lightX >= 400 && lightX <= 600) {
+	if (!isEnding && isPaused && lightX >= 400 && lightX <= 600) {
 		lightX = math.moveTowards(lightX, 500, 2);
 
 		isFinished = true;
 
 	}
 
-	
-	
-
-	/*
-	if (isFinished=true && timeSinceFinish > 2) {
-		finish();
-	}
-	*/
 
 	drawLineWithBubble(canvas.width/2,canvas.height/2-1000,1050,90,lineColor, lightX*0.95);
-	drawLineWithBubble(canvas.width-350,canvas.height/2+500,750,180,lineColor, lightX*1.6);
+	drawLineWithBubble(canvas.width-500,canvas.height/2+500,750,180,lineColor, lightX*1.3);
 	drawLineWithBubble(canvas.width/2-900,canvas.height/2,520,-30,lineColor, lightX*1.05);
 	console.log("lightX: ", lightX);
 	
