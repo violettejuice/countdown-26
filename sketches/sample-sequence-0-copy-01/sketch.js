@@ -8,7 +8,7 @@ run(update)
 // --- Grid settings (in screen pixels, multiplied by pixelRatio for sharp retina screens)
 const SPACING = 30 * pixelRatio // distance between two circle centers
 const MARGIN = 50 * pixelRatio  // empty border around the grid
-const RADIUS = 7 * pixelRatio  // size of one LED
+const RADIUS = 10 * pixelRatio  // size of one LED
 
 // --- The 0 (oval ring in the middle of the screen)
 const ZERO_WIDTH = 700 * pixelRatio
@@ -105,7 +105,13 @@ const LED_GREY = 80      // final grey of the LEDs (0 = black, 255 = white)
 const LED_HOVER_GREY = 140 // grey of the LEDs under the mouse
 const HOVER_SIZE = 1       // 1 = the mouse circle + 1 around it = 3×3 square
 
+// --- Ending (in seconds)
+const OUTRO_DELAY = 1        // wait after the last LED of the 0 is switched on
+const OUTRO_DURATION = 1.5   // how long the fade to white takes
+const OUTRO_GLOW = 80        // glow size at the very end (normal glow is 30)
+
 let time = 0 // seconds since the sketch started
+let zeroDoneTime = null // the moment the 0 was completed (null = not yet)
 
 function grey(value) {
   return `rgb(${value}, ${value}, ${value})`
@@ -128,6 +134,28 @@ function updateHover(canHover) {
       pos.on = true
     }
   }
+}
+
+// true when every LED of the 0 has been switched on
+function isZeroComplete() {
+  const zeroLeds = circles.filter((pos) => pos.inZero)
+  return zeroLeds.length > 0 && zeroLeds.every((pos) => pos.on)
+}
+
+// draws a white LED on top of each LED, more and more visible with a bigger glow
+function drawWhiteLeds(amount) {
+  ctx.globalAlpha = amount
+  ctx.fillStyle = "white"
+  ctx.shadowColor = "white"
+  ctx.shadowBlur = math.lerp(30, OUTRO_GLOW, amount)
+
+  for (const pos of circles) {
+    ctx.beginPath()
+    ctx.arc(pos.x, pos.y, RADIUS, 0, 2 * Math.PI)
+    ctx.fill()
+  }
+
+  ctx.globalAlpha = 1 // reset, so it doesn't affect anything drawn after
 }
 
 function drawCircles(baseGrey) {
@@ -168,6 +196,30 @@ function update(dt) {
   // hover only works once the fade is finished and the mouse has moved
   updateHover(fade === 1 && input.hasStarted())
 
-  background(grey(bg))
+  // remember the moment the 0 is complete (only once)
+  if (zeroDoneTime === null && isZeroComplete()) {
+    zeroDoneTime = time
+  }
+
+  // outro = 0 until the delay is over, then goes 0 → 1, like the intro fade
+  let outro = 0
+  if (zeroDoneTime !== null) {
+    const start = zeroDoneTime + OUTRO_DELAY
+    outro = math.mapClamped(time, start, start + OUTRO_DURATION, 0, 1)
+  }
+
+  // LEDs turn white in the first half of the outro, the background over the whole outro
+  const ledsWhite = math.mapClamped(outro, 0, 0.5, 0, 1)
+  const outroBg = math.lerp(bg, 255, outro) // black → white
+
+  background(grey(outroBg))
   drawCircles(led)
+  if (ledsWhite > 0) {
+    drawWhiteLeds(ledsWhite)
+  }
+
+  // everything is white: the sequence is over
+  if (outro === 1) {
+    finish()
+  }
 }
