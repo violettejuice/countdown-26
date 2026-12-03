@@ -8,8 +8,15 @@ run(update)
 // --- Grid settings (in screen pixels, multiplied by pixelRatio for sharp retina screens)
 const SPACING = 30 * pixelRatio // distance between two circle centers
 const MARGIN = 50 * pixelRatio  // empty border around the grid
-const RADIUS = 5 * pixelRatio  // size of one LED
+const RADIUS = 7 * pixelRatio  // size of one LED
 
+// --- The 0 (oval ring in the middle of the screen)
+const ZERO_WIDTH = 700 * pixelRatio
+const ZERO_HEIGHT = 1000 * pixelRatio
+const ZERO_THICKNESS = 2 * SPACING // 3 circles thick
+
+// placeholder colors, swap them for your own
+const PALETTE = ["yellow", "cyan", "rgb(155, 54, 255)"]
 
 const circles = []
 
@@ -20,6 +27,37 @@ let gridHeight = 0
 // position of the first circle (top left), needed to find which circle the mouse is on
 let offsetX = 0
 let offsetY = 0
+
+// is this point on the oval ring?
+function isInZero(x, y) {
+  // shrink the 0 if the screen is too small for it (keeps the same proportions)
+  const scale = Math.min(
+    1,
+    (canvas.width - MARGIN * 2) / ZERO_WIDTH,
+    (canvas.height - MARGIN * 2) / ZERO_HEIGHT
+  )
+
+  // half width / half height of the outer and inner ovals
+  const outerA = (ZERO_WIDTH * scale) / 2
+  const outerB = (ZERO_HEIGHT * scale) / 2
+  const innerA = outerA - ZERO_THICKNESS
+  const innerB = outerB - ZERO_THICKNESS
+
+  // position relative to the center of the screen
+  const dx = x - canvas.width / 2
+  const dy = y - canvas.height / 2
+
+  // oval formula: result <= 1 means inside the oval, > 1 means outside
+  const outer = (dx * dx) / (outerA * outerA) + (dy * dy) / (outerB * outerB)
+  const inner = (dx * dx) / (innerA * innerA) + (dy * dy) / (innerB * innerB)
+
+  // on the ring = inside the big oval AND outside the small one
+  return outer <= 1 && inner > 1
+}
+
+function randomColor() {
+  return PALETTE[Math.floor(Math.random() * PALETTE.length)]
+}
 
 function buildGrid() {
   circles.length = 0 // empty the array
@@ -34,12 +72,17 @@ function buildGrid() {
 
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
+      const x = offsetX + col * SPACING
+      const y = offsetY + row * SPACING
+
       circles.push({
-        x: offsetX + col * SPACING,
-        y: offsetY + row * SPACING,
+        x: x,
+        y: y,
         col: col,   // grid coordinates, to know its neighbours
         row: row,
         on: false,  // becomes true the first time the mouse touches it
+        inZero: isInZero(x, y), // is this LED part of the 0?
+        color: randomColor(),   // its color if it's in the 0 (picked once, kept)
       })
     }
   }
@@ -59,7 +102,7 @@ const FADE_DURATION = 1  // how long the fade takes
 const LED_GREY = 80      // final grey of the LEDs (0 = black, 255 = white)
 
 // --- Hover
-const LED_HOVER_GREY = 170 // grey of the LEDs under the mouse
+const LED_HOVER_GREY = 140 // grey of the LEDs under the mouse
 const HOVER_SIZE = 1       // 1 = the mouse circle + 1 around it = 3×3 square
 
 let time = 0 // seconds since the sketch started
@@ -88,11 +131,15 @@ function updateHover(canHover) {
 }
 
 function drawCircles(baseGrey) {
-  ctx.shadowBlur = 20
+  ctx.shadowBlur = 30
 
   for (const pos of circles) {
-    // switched on LEDs are light grey right away, the others follow the fade
-    const color = pos.on ? grey(LED_HOVER_GREY) : grey(baseGrey)
+    // not switched on yet: grey (follows the intro fade)
+    // switched on: its palette color if it's in the 0, light grey otherwise
+    let color = grey(baseGrey)
+    if (pos.on) {
+      color = pos.inZero ? pos.color : grey(LED_HOVER_GREY)
+    }
 
     ctx.fillStyle = color
     ctx.shadowColor = color
