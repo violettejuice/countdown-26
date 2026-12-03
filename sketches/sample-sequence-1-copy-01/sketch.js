@@ -83,7 +83,7 @@ function easeOut(t) {
 
 // each line starts a bit after the previous one (delay between 0 and 1)
 function lineProgressFor(delay) {
-	const t = (introProgress - delay) / (1 - delay);
+	const t = (introProgress - delay) / (1	 - delay);
 	return easeOut(Math.min(Math.max(t, 0), 1));
 }
 

@@ -116,11 +116,14 @@ function update(deltaTime) {
   ctx.fillRect(0, 0, canvas.width, canvas.height)
 
 
-// 2
+// 2  
+  ctx.save()
+  ctx.translate(canvas.width / 2 - 1400, 0) // move it to canvas center
+  ctx.beginPath()
   ctx.lineWidth = 50;
   ctx.lineJoin = "round"
 
-  ctx.moveTo(1205, 675)                                 
+  ctx.moveTo(1205, 675)                               
   ctx.bezierCurveTo(1205, 460, 1585, 460, 1585, 675)    
   ctx.bezierCurveTo(1585, 773, 1498, 790, 1400, 815)    
   ctx.bezierCurveTo(1295, 843, 1205, 900, 1205, 1075)   
@@ -136,7 +139,8 @@ function update(deltaTime) {
   ctx.shadowColor = "cyan";
   ctx.strokeStyle = "cyan"
   ctx.stroke();
-  
+  ctx.restore()
+
 
 // door
   ctx.beginPath();
@@ -169,6 +173,5 @@ function update(deltaTime) {
   ctx.strokeStyle = "grey"
   ctx.stroke();
 
-  // debug visualization
-  //physics.displayDebug(ctx)
+ 
 }
