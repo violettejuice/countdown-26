@@ -28,9 +28,7 @@ function background(color) {
 
 
 // lineProgress: 0 = no line, 1 = full line
-function drawLineWithBubble(x, y, length, rotation, color, lightX, lineProgress = 1, showBubble = true) {
-
-//line
+function drawLine(x, y, rotation, color, lineProgress = 1) {
   ctx.save()
   ctx.translate(x, y)
   ctx.rotate(math.toRadian(rotation))
@@ -38,7 +36,7 @@ function drawLineWithBubble(x, y, length, rotation, color, lightX, lineProgress 
   const lineStart = -canvas.width;
   const lineEnd = canvas.width;
   ctx.beginPath();
-  
+
   ctx.moveTo(lineStart, 0)
   ctx.lineTo(lineStart + (lineEnd - lineStart) * lineProgress, 0)
 
@@ -47,17 +45,22 @@ function drawLineWithBubble(x, y, length, rotation, color, lightX, lineProgress 
   ctx.strokeStyle = color;
   ctx.stroke();
 
-  if (!showBubble) {
-    ctx.restore()
-    return
-  }
+  ctx.restore()
+}
 
-//bubbles
+// bubble sliding along the line: purple when paused, lighter purple when moving or ending
+function drawBubble(x, y, length, rotation, lightX) {
+  const bubbleColor = isPaused && !isEnding ?"rgb(155, 54, 255)" : "rgb(235, 215, 255)";
+
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.rotate(math.toRadian(rotation))
+
   ctx.beginPath();
   ctx.roundRect(lightX, -25, length, 50, [80]);
   ctx.shadowBlur = 50;
-  ctx.shadowColor = "rgb(155, 54, 255)";
-  ctx.fillStyle = "rgb(155, 54, 255)";
+  ctx.shadowColor = bubbleColor;
+  ctx.fillStyle = bubbleColor;
   ctx.fill();
 
   ctx.restore()
@@ -94,9 +97,9 @@ function update(dt) {
 		background("white");
 		introProgress += introSpeed;
 
-		drawLineWithBubble(canvas.width/2-900,canvas.height/2,520,-30,"rgb(237, 220, 255)", 0, lineProgressFor(0.4), false);
-		drawLineWithBubble(canvas.width/2,canvas.height/2-1000,1050,90,"rgb(237, 220, 255)", 0, lineProgressFor(0), false);
-		drawLineWithBubble(canvas.width-500,canvas.height/2+500,750,180,"rgb(237, 220, 255)", 0, lineProgressFor(0.2), false);
+		drawLine(canvas.width/2-900,canvas.height/2,-30,"rgb(248, 242, 255)", lineProgressFor(0.4));
+		drawLine(canvas.width/2,canvas.height/2-1000,90,"rgb(248, 242, 255)", lineProgressFor(0));
+		drawLine(canvas.width-500,canvas.height/2+500,180,"rgb(248, 242, 255)", lineProgressFor(0.2));
 		
 
 		if (introProgress >= 1) {
@@ -123,7 +126,7 @@ function update(dt) {
 	}
 	else if (!isPaused) {
  		 lightX += 20;
-		 lineColor = "rgb(237, 220, 255)";
+		 lineColor = "rgb(248, 242, 255)";
 		 background("white");
 		 
 	}
@@ -141,9 +144,14 @@ function update(dt) {
 	}
 
 
-	drawLineWithBubble(canvas.width/2,canvas.height/2-1000,1050,90,lineColor, lightX*0.95);
-	drawLineWithBubble(canvas.width-500,canvas.height/2+500,750,180,lineColor, lightX*1.3);
-	drawLineWithBubble(canvas.width/2-900,canvas.height/2,520,-30,lineColor, lightX*1.05);
+	// lines first, then bubbles on top
+	drawLine(canvas.width/2,canvas.height/2-1000,90,lineColor);
+	drawLine(canvas.width-500,canvas.height/2+500,180,lineColor);
+	drawLine(canvas.width/2-900,canvas.height/2,-30,lineColor);
+
+	drawBubble(canvas.width/2,canvas.height/2-1000,1050,90, lightX*0.95);
+	drawBubble(canvas.width-500,canvas.height/2+500,750,180, lightX*1.3);
+	drawBubble(canvas.width/2-900,canvas.height/2,520,-30, lightX*1.05);
 	console.log("lightX: ", lightX);
 	
 }
