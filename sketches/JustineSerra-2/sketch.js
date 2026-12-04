@@ -205,6 +205,8 @@ function update(deltaTime) {
 
   ctx.strokeStyle = "grey"
   ctx.stroke();
+  ctx.fillStyle = "grey"
+  ctx.fill();
 
  
 }

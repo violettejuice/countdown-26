@@ -5,7 +5,7 @@ const { renderer, input, math, run, finish, } = createEngine()
 const { ctx, canvas } = renderer
 
 // background fade: white -> black at start, black -> white at the end
-const fadeDelay = 1000 // ms before the fade starts
+const fadeDelay = 1500 // ms before the fade starts
 const fadeLength = 500 // ms the fade takes
 let fadeStart = null
 let isEnding = false  // true once segment 7 is switched off
