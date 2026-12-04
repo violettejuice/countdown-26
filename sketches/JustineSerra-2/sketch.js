@@ -26,6 +26,7 @@ let hasFinished = false;  // so finish() is called only once
 let chainLocked = false;  // door reached the top AND chain was released: no more grabbing
 let topBonkPlayed = false;    // bonk at the top plays only once
 let bottomBonkPlayed = false; // bonk when the door comes back down plays only once
+let doorSoundPlayed = false;  // creak plays only once, when the door starts going up
 
 // CHAIN
 const chain = physics.createChain({
@@ -58,16 +59,19 @@ for (const o of chain.bodies) {
       o.isFixed = false
     }
   })
+
 }
 
 // sounds
 const bonkSound = await audio.load("assets/bonk-01.mp3")
+const doorSound = await audio.load("assets/door-creaking-02.mp3")
 
 run(update)
 
 
 function update(deltaTime) {
 
+  
   physics.bounds = {
     bottom: canvas.height
   }
@@ -106,6 +110,12 @@ function update(deltaTime) {
   doorPosY += doorSpeed*deltaTime;
 
   doorPosY = math.clamp(doorPosY, -canvas.height,0);
+
+  // door sound: plays once, when the door leaves the bottom on its way up to the top
+  if (!doorSoundPlayed && !hasOpened && doorPosY < 0 && pullAmount > 0.01) {
+    doorSoundPlayed = true;
+    doorSound.play();
+  }
   // door bounce bottom
   if(doorPosY >= 0){
     const bounce = 0.2;
