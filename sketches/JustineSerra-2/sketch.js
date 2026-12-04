@@ -24,6 +24,8 @@ let hasOpened = false;    // door reached the top at least once
 let hasClosed = false;    // ...and then came back down to the bottom
 let hasFinished = false;  // so finish() is called only once
 let chainLocked = false;  // door reached the top AND chain was released: no more grabbing
+let topBonkPlayed = false;    // bonk at the top plays only once
+let bottomBonkPlayed = false; // bonk when the door comes back down plays only once
 
 // CHAIN
 const chain = physics.createChain({
@@ -114,11 +116,15 @@ function update(deltaTime) {
     // back at the bottom after having been opened
     if (hasOpened) {
       hasClosed = true;
-    }
 
-    bonkSound.play({
-      rate: 0.7
-    });
+      // play only once, when the door comes back down after opening
+      if (!bottomBonkPlayed) {
+        bottomBonkPlayed = true;
+        bonkSound.play({
+          rate: 0.7
+        });
+      }
+    }
   }
   // door bounce top
   if(doorPosY <= -canvas.height){
@@ -126,9 +132,14 @@ function update(deltaTime) {
     doorSpeed = doorSpeed * -bounce;
 
     hasOpened = true;
-    bonkSound.play({
-      rate: 1
-    });
+
+    // play only once, the first time the door reaches the top
+    if (!topBonkPlayed) {
+      topBonkPlayed = true;
+      bonkSound.play({
+        rate: 1.1
+      });
+    }
   }
 
   console.log(doorSpeed)
