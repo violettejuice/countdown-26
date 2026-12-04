@@ -23,6 +23,7 @@ let chainTopY = chainRestY - chainDrop;
 let hasOpened = false;    // door reached the top at least once
 let hasClosed = false;    // ...and then came back down to the bottom
 let hasFinished = false;  // so finish() is called only once
+let chainLocked = false;  // door reached the top AND chain was released: no more grabbing
 
 // CHAIN
 const chain = physics.createChain({
@@ -135,7 +136,12 @@ function update(deltaTime) {
   }
   chain.bodies[0].positionY = chainTopY;
 
-  dragManager.update(input.getX(), input.getY(), input.isPressed())
+  // once the door is fully open and the chain has been let go, lock it
+  if (hasOpened && !input.isPressed()) {
+    chainLocked = true;
+  }
+  // when locked, the drag manager always thinks the mouse is up
+  dragManager.update(input.getX(), input.getY(), input.isPressed() && !chainLocked)
   physics.update(deltaTime)
 
 // background
@@ -196,9 +202,6 @@ function update(deltaTime) {
   // handle
   ctx.beginPath();
   ctx.arc(lastBody.positionX, lastBody.positionY+30, 30, 0, 2 * Math.PI);
-  ctx.shadowBlur = 10;
-  ctx.shadowColor = "grey";
- 
 
   ctx.strokeStyle = "grey"
   ctx.stroke();
