@@ -1,8 +1,12 @@
 import { createEngine } from "countdown-engine"
 import { createSpringSettings, Spring } from "countdown-utils"
 
-const { renderer, input, math, run, finish, pixelRatio } = createEngine()
+const { renderer, input, math, run, finish, pixelRatio, audio } = createEngine()
 const { ctx, canvas } = renderer
+
+// sounds
+const plopSound = await audio.load("assets/plop-01.mp3")
+
 run(update)
 
 // --- Grid settings (in screen pixels, multiplied by pixelRatio for sharp retina screens)
@@ -145,6 +149,9 @@ function updateHover(canHover) {
   const mouseCol = Math.round((input.getX() - offsetX) / SPACING)
   const mouseRow = Math.round((input.getY() - offsetY) / SPACING)
 
+
+  let somethingTurnedOn = false
+
   for (const pos of circles) {
     // is this circle inside the square around the mouse?
     const isHovered =
@@ -153,9 +160,16 @@ function updateHover(canHover) {
       Math.abs(pos.row - mouseRow) <= HOVER_SIZE
 
     // once touched, a LED is "on" for good
-    if (isHovered) {
+    // (only counts the moment it switches, not every frame it stays hovered)
+    if (isHovered && !pos.on) {
       pos.on = true
+      somethingTurnedOn = true
     }
+  }
+
+  // one plop per frame, even if several LEDs switched on at the same time
+  if (somethingTurnedOn) {
+    plopSound.play()
   }
 }
 
