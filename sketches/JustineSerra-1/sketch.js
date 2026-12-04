@@ -6,6 +6,7 @@ const { ctx, canvas } = renderer
 
 // sounds
 const lightSwitchSound = await audio.load("assets/lightswitch.mp3")
+const applauseSound = await audio.load("assets/applause-01.mp3")
 
 
 run(update)
@@ -19,6 +20,7 @@ let timeSinceFinish = 0;
 let isPaused = false;
 let isEnding = false;
 let hasFinished = false;
+let hasPlayedApplause = false;
 
 // intro: lines draw themselves before the bubbles start moving
 let introProgress = 0;      // goes from 0 to 1
@@ -177,6 +179,12 @@ function update(dt) {
 
 	if (!isEnding && isPaused && lightX >= 400 && lightX <= 600) {
 		lightX = math.moveTowards(lightX, 500, 2 * frames);
+
+		// play the applause only once, the first time the light snaps into place
+		if (!hasPlayedApplause) {
+			hasPlayedApplause = true;
+			applauseSound.play();
+		}
 
 		isFinished = true;
 
