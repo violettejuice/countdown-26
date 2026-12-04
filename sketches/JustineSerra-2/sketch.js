@@ -5,6 +5,34 @@ const { renderer, input, math, run, finish, audio } = createEngine()
 const { ctx, canvas } = renderer
 
 
+// --- Resolution independence
+// Everything (the 2, the rope, the door) is in "design pixels", made for a 3024×1720 canvas.
+// Every frame it is scaled to fit the real canvas.
+const DESIGN_WIDTH = 3024
+const DESIGN_HEIGHT = 1720
+let scale = 1        // design pixels -> canvas pixels
+let screenHeight = DESIGN_HEIGHT // canvas height, in design pixels
+
+function updateLayout() {
+  scale = Math.min(canvas.width / DESIGN_WIDTH, canvas.height / DESIGN_HEIGHT)
+  screenHeight = canvas.height / scale
+}
+
+// the rope hangs from the top center of the screen:
+// design x = DESIGN_WIDTH / 2 is always the middle of the canvas, design y = 0 is the top
+function ropeToCanvasSpace() {
+  ctx.translate(canvas.width / 2, 0)
+  ctx.scale(scale, scale)
+  ctx.translate(-DESIGN_WIDTH / 2, 0)
+}
+// mouse in canvas pixels -> rope design pixels (the inverse of ropeToCanvasSpace)
+function mouseX() {
+  return (input.getX() - canvas.width / 2) / scale + DESIGN_WIDTH / 2
+}
+function mouseY() {
+  return input.getY() / scale
+}
+
 const physics = new VerletPhysics()
 physics.gravityY = 4000
 
@@ -31,10 +59,10 @@ let doorSoundPlayed = false;  // creak plays only once, when the door starts goi
 // CHAIN
 const chain = physics.createChain({
 
-  startPositionX: canvas.width / 2,
+  startPositionX: DESIGN_WIDTH / 2,
   startPositionY: chainRestY - chainDrop,
-  endPositionX: canvas.height,
-  endPositionY: canvas.height / 20 - chainDrop,
+  endPositionX: DESIGN_HEIGHT,
+  endPositionY: DESIGN_HEIGHT / 20 - chainDrop,
   elementCount: 10,
   linkOptions: {
     
@@ -71,9 +99,10 @@ run(update)
 
 function update(deltaTime) {
 
-  
+  updateLayout()
+
   physics.bounds = {
-    bottom: canvas.height
+    bottom: screenHeight
   }
 
   // Animation  
@@ -109,7 +138,8 @@ function update(deltaTime) {
   doorSpeed *= 1; // friction
   doorPosY += doorSpeed*deltaTime;
 
-  doorPosY = math.clamp(doorPosY, -canvas.height,0);
+  // doorPosY is in design pixels: 0 = closed, -screenHeight = fully open
+  doorPosY = math.clamp(doorPosY, -screenHeight,0);
 
   // door sound: plays once, when the door leaves the bottom on its way up to the top
   if (!doorSoundPlayed && !hasOpened && doorPosY < 0 && pullAmount > 0.01) {
@@ -137,7 +167,7 @@ function update(deltaTime) {
     }
   }
   // door bounce top
-  if(doorPosY <= -canvas.height){
+  if(doorPosY <= -screenHeight){
     const bounce = 0.2;
     doorSpeed = doorSpeed * -bounce;
 
@@ -173,7 +203,7 @@ function update(deltaTime) {
     chainLocked = true;
   }
   // when locked, the drag manager always thinks the mouse is up
-  dragManager.update(input.getX(), input.getY(), input.isPressed() && !chainLocked)
+  dragManager.update(mouseX(), mouseY(), input.isPressed() && !chainLocked)
   physics.update(deltaTime)
 
 // background
@@ -183,7 +213,10 @@ function update(deltaTime) {
 
 // 2  
   ctx.save()
-  ctx.translate(canvas.width / 2 - 1400, 0) // move it to canvas center
+  // the 2's center (1400, 860) goes to the canvas center, scaled to fit
+  ctx.translate(canvas.width / 2, canvas.height / 2)
+  ctx.scale(scale, scale)
+  ctx.translate(-1400, -860)
   ctx.beginPath()
   ctx.lineWidth = 50;
   ctx.lineJoin = "round"
@@ -200,7 +233,7 @@ function update(deltaTime) {
   ctx.arcTo(1705, 448, 1705, 1018, 18)    
   ctx.lineTo(1705, 1018)                  
   
-  ctx.shadowBlur = 50;
+  ctx.shadowBlur = 50 * scale; // shadowBlur ignores ctx.scale, so scale it by hand
   ctx.shadowColor = "cyan";
   ctx.strokeStyle = "cyan"
   ctx.stroke();
@@ -209,13 +242,15 @@ function update(deltaTime) {
 
 // door
   ctx.beginPath();
-  ctx.rect(0, +doorPosY, canvas.width, canvas.height);
+  ctx.rect(0, doorPosY * scale, canvas.width, canvas.height);
   ctx.shadowBlur = 0;
   ctx.fillStyle = "white"
   ctx.fill();
 
 
 // rope
+  ctx.save()
+  ropeToCanvasSpace()
   ctx.lineWidth = 10
   ctx.strokeStyle = "grey"
   ctx.lineJoin = "round"
@@ -239,6 +274,7 @@ function update(deltaTime) {
   ctx.stroke();
   ctx.fillStyle = "grey"
   ctx.fill();
+  ctx.restore()
 
  
 }

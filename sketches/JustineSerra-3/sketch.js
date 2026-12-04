@@ -17,6 +17,21 @@ let hasFinished = false
 
 run(drawLights)
 
+// --- Resolution independence
+// All positions below are in "design pixels", made for a 3024×1720 canvas.
+// Every frame the drawing is scaled to fit the real canvas and centered.
+const DESIGN_WIDTH = 3024
+const DESIGN_HEIGHT = 1720
+let scale = 1   // design pixels -> canvas pixels
+let originX = 0 // where the design's top left corner lands on the canvas
+let originY = 0
+
+function updateLayout() {
+  scale = Math.min(canvas.width / DESIGN_WIDTH, canvas.height / DESIGN_HEIGHT)
+  originX = (canvas.width - DESIGN_WIDTH * scale) / 2
+  originY = (canvas.height - DESIGN_HEIGHT * scale) / 2
+}
+
 const segments = []
 
 // shift every segment to the right so the digit looks centered (tweak to taste)
@@ -55,8 +70,9 @@ createSegment(1100, 925,  100, 325, "grey", [1,2])          // 6
 canvas.addEventListener("click", () => {
   if (isEnding) return // ignore clicks once the outro has started
 
-  const mouseX = input.getX()
-  const mouseY = input.getY()
+  // mouse in canvas pixels -> design pixels (undo the scale + centering)
+  const mouseX = (input.getX() - originX) / scale
+  const mouseY = (input.getY() - originY) / scale
 
   for (const segment of segments) {
     const isHovered =
@@ -112,6 +128,7 @@ function background(color) {
 
 //Draw function
 function drawLights() {
+  updateLayout()
 
   if (fadeStart === null) fadeStart = performance.now()
   const progress = Math.min(Math.max((performance.now() - fadeStart - fadeDelay) / fadeLength, 0), 1)
@@ -133,6 +150,11 @@ function drawLights() {
   // at the end, all segments fade out together with the background
   ctx.globalAlpha = isEnding ? 1 - progress : 1
 
+  // draw the digit in design pixels
+  ctx.save()
+  ctx.translate(originX, originY)
+  ctx.scale(scale, scale)
+
   for (const segment of segments) {
 
     ctx.beginPath();
@@ -140,7 +162,7 @@ function drawLights() {
   
     
     if (segment.isOn) {
-      ctx.shadowBlur = 50;
+      ctx.shadowBlur = 50 * scale; // shadowBlur ignores ctx.scale, so scale it by hand
       ctx.shadowColor = segment.color;
       ctx.fillStyle = segment.color;
       ctx.fill();
@@ -153,6 +175,7 @@ function drawLights() {
 
    }
 
+  ctx.restore()
   ctx.globalAlpha = 1 // reset so the background is always drawn fully opaque
 }
 

@@ -7,6 +7,7 @@ const { ctx, canvas } = renderer
 // sounds
 const lightSwitchSound = await audio.load("assets/lightswitch.mp3")
 
+
 run(update)
 
 let lightX = -1000;
@@ -25,6 +26,24 @@ const introSpeed = 0.008;   // bigger = faster intro
 let isIntro = true;
 
 
+// --- Resolution independence
+// Line positions and bubble sizes are in "design pixels", made for a 3024×1720 canvas.
+// Every frame the drawing is scaled to fit the real canvas and centered.
+const DESIGN_WIDTH = 3024
+const DESIGN_HEIGHT = 1720
+let scale = 1 // design pixels -> canvas pixels
+
+function updateLayout() {
+  scale = Math.min(canvas.width / DESIGN_WIDTH, canvas.height / DESIGN_HEIGHT)
+}
+
+// after this, drawing at (DESIGN_WIDTH/2, DESIGN_HEIGHT/2) lands in the canvas center
+function designToCanvasSpace() {
+  ctx.translate(canvas.width / 2, canvas.height / 2)
+  ctx.scale(scale, scale)
+  ctx.translate(-DESIGN_WIDTH / 2, -DESIGN_HEIGHT / 2)
+}
+
 function background(color) {
   ctx.fillStyle = color;
   ctx.fillRect(0, 0, canvas.width, canvas.height)
@@ -37,8 +56,10 @@ function drawLine(x, y, rotation, color, lineProgress = 1) {
   ctx.translate(x, y)
   ctx.rotate(math.toRadian(rotation))
 
-  const lineStart = -canvas.width;
-  const lineEnd = canvas.width;
+  // long enough to always cross the whole screen (in design pixels)
+  const lineLength = Math.max(canvas.width, canvas.height) / scale;
+  const lineStart = -lineLength;
+  const lineEnd = lineLength;
   ctx.beginPath();
 
   ctx.moveTo(lineStart, 0)
@@ -62,7 +83,7 @@ function drawBubble(x, y, length, rotation, lightX) {
 
   ctx.beginPath();
   ctx.roundRect(lightX, -25, length, 50, [80]);
-  ctx.shadowBlur = 50;
+  ctx.shadowBlur = 50 * scale; // shadowBlur ignores ctx.scale, so scale it by hand
   ctx.shadowColor = bubbleColor;
   ctx.fillStyle = bubbleColor;
   ctx.fill();
@@ -101,15 +122,24 @@ function lineProgressFor(delay) {
 }
 
 function update(dt) {
+	updateLayout();
+
+	// speeds below were tuned at 60 frames per second:
+	// frames = 1 at 60 Hz, 0.5 at 120 Hz, so the speed is the same on every screen
+	dt = Math.min(dt, 0.1); // the very first dt can be huge, cap it
+	const frames = dt * 120;
 	// INTRO: white canvas, lines draw in one after another, no bubbles yet
 	if (isIntro) {
 		background("white");
-		introProgress += introSpeed;
+		introProgress += introSpeed * frames;
 
-		drawLine(canvas.width/2-900,canvas.height/2,-30,"rgb(248, 242, 255)", lineProgressFor(0.4));
-		drawLine(canvas.width/2,canvas.height/2-1000,90,"rgb(248, 242, 255)", lineProgressFor(0));
-		drawLine(canvas.width-500,canvas.height/2+500,180,"rgb(248, 242, 255)", lineProgressFor(0.2));
-		
+		ctx.save();
+		designToCanvasSpace();
+		drawLine(DESIGN_WIDTH/2-900,DESIGN_HEIGHT/2,-30,"rgb(248, 242, 255)", lineProgressFor(0.4));
+		drawLine(DESIGN_WIDTH/2,DESIGN_HEIGHT/2-1000,90,"rgb(248, 242, 255)", lineProgressFor(0));
+		drawLine(DESIGN_WIDTH-500,DESIGN_HEIGHT/2+500,180,"rgb(248, 242, 255)", lineProgressFor(0.2));
+		ctx.restore();
+
 
 		if (introProgress >= 1) {
 			isIntro = false; // bubbles start moving next frame
@@ -123,7 +153,7 @@ function update(dt) {
 	}	
 
 	if (isEnding) {
-		lightX += 20;
+		lightX += 20 * frames;
 		lineColor = "white";
 		background("white");
 
@@ -134,7 +164,7 @@ function update(dt) {
 		}
 	}
 	else if (!isPaused) {
- 		 lightX += 20;
+ 		 lightX += 20 * frames;
 		 lineColor = "rgb(248, 242, 255)";
 		 background("white");
 		 
@@ -146,7 +176,7 @@ function update(dt) {
 	}
 
 	if (!isEnding && isPaused && lightX >= 400 && lightX <= 600) {
-		lightX = math.moveTowards(lightX, 500, 2);
+		lightX = math.moveTowards(lightX, 500, 2 * frames);
 
 		isFinished = true;
 
@@ -154,13 +184,16 @@ function update(dt) {
 
 
 	// lines first, then bubbles on top
-	drawLine(canvas.width/2,canvas.height/2-1000,90,lineColor);
-	drawLine(canvas.width-500,canvas.height/2+500,180,lineColor);
-	drawLine(canvas.width/2-900,canvas.height/2,-30,lineColor);
+	ctx.save();
+	designToCanvasSpace();
+	drawLine(DESIGN_WIDTH/2,DESIGN_HEIGHT/2-1000,90,lineColor);
+	drawLine(DESIGN_WIDTH-500,DESIGN_HEIGHT/2+500,180,lineColor);
+	drawLine(DESIGN_WIDTH/2-900,DESIGN_HEIGHT/2,-30,lineColor);
 
-	drawBubble(canvas.width/2,canvas.height/2-1000,1050,90, lightX*0.95);
-	drawBubble(canvas.width-500,canvas.height/2+500,750,180, lightX*1.3);
-	drawBubble(canvas.width/2-900,canvas.height/2,520,-30, lightX*1.05);
+	drawBubble(DESIGN_WIDTH/2,DESIGN_HEIGHT/2-1000,1050,90, lightX*0.95);
+	drawBubble(DESIGN_WIDTH-500,DESIGN_HEIGHT/2+500,750,180, lightX*1.3);
+	drawBubble(DESIGN_WIDTH/2-900,DESIGN_HEIGHT/2,520,-30, lightX*1.05);
+	ctx.restore();
 	console.log("lightX: ", lightX);
 	
 }
