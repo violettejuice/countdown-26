@@ -1,8 +1,12 @@
 import { createEngine } from "countdown-engine"
 import { Spring } from "countdown-utils"
 
-const { renderer, input, math, run, finish, } = createEngine()
+const { renderer, input, math, run, finish, audio} = createEngine()
 const { ctx, canvas } = renderer
+
+// sounds
+const lightSwitchSound = await audio.load("assets/lightswitch.mp3")
+
 run(update)
 
 let lightX = -1000;
@@ -68,6 +72,11 @@ function drawBubble(x, y, length, rotation, lightX) {
 
 
 canvas.addEventListener("click", () => {
+	lightSwitchSound.play({
+        rate: 1 + Math.random() * 1,
+        volume: 0.5 + Math.random() * 0.5
+      })
+
   if (isIntro) return; // ignore clicks while the lines are appearing
 
   if (!isFinished) {

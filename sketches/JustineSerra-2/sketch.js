@@ -1,7 +1,7 @@
 import { createEngine } from "countdown-engine"
 import { VerletPhysics, DragManager } from "countdown-utils"
 
-const { renderer, input, math, run, finish, } = createEngine()
+const { renderer, input, math, run, finish, audio } = createEngine()
 const { ctx, canvas } = renderer
 
 
@@ -58,6 +58,8 @@ for (const o of chain.bodies) {
   })
 }
 
+// sounds
+const bonkSound = await audio.load("assets/bonk-01.mp3")
 
 run(update)
 
@@ -107,10 +109,16 @@ function update(deltaTime) {
     const bounce = 0.2;
     doorSpeed = doorSpeed * -bounce;
 
+  
+
     // back at the bottom after having been opened
     if (hasOpened) {
       hasClosed = true;
     }
+
+    bonkSound.play({
+      rate: 0.7
+    });
   }
   // door bounce top
   if(doorPosY <= -canvas.height){
@@ -118,6 +126,9 @@ function update(deltaTime) {
     doorSpeed = doorSpeed * -bounce;
 
     hasOpened = true;
+    bonkSound.play({
+      rate: 1
+    });
   }
 
   console.log(doorSpeed)

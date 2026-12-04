@@ -1,8 +1,12 @@
 import { createEngine } from "countdown-engine"
 import { Spring } from "countdown-utils"
 
-const { renderer, input, math, run, finish, } = createEngine()
+const { renderer, input, math, run, finish, audio } = createEngine()
 const { ctx, canvas } = renderer
+
+// sounds
+const clickSound = await audio.load("assets/click-01.mp3")
+const alarmSound = await audio.load("assets/alarm-01.mp3")
 
 // background fade: white -> black at start, black -> white at the end
 const fadeDelay = 1500 // ms before the fade starts
@@ -60,6 +64,11 @@ canvas.addEventListener("click", () => {
       mouseY > segment.y && mouseY < segment.y + segment.height
 
     if (isHovered) {
+      clickSound.play({
+        rate: 1 + Math.random() * 1,
+        volume: 0.5 + Math.random() * 0.5
+      })
+
       segment.isOn = !segment.isOn
 
       for (const i of segment.links) {
@@ -84,11 +93,16 @@ canvas.addEventListener("click", () => {
         if (allYellowOn) {
           isEnding = true
           fadeStart = performance.now()
+          alarmSound.play({
+            
+          })
+    
         }
       }
     }
   
   }
+  
 })
 
 function background(color) {
@@ -96,12 +110,8 @@ function background(color) {
   ctx.fillRect(0, 0, canvas.width, canvas.height)
 }
 
-
-
 //Draw function
 function drawLights() {
-
-  
 
   if (fadeStart === null) fadeStart = performance.now()
   const progress = Math.min(Math.max((performance.now() - fadeStart - fadeDelay) / fadeLength, 0), 1)
