@@ -196,7 +196,10 @@ function update(deltaTime) {
   // handle
   ctx.beginPath();
   ctx.arc(lastBody.positionX, lastBody.positionY+30, 30, 0, 2 * Math.PI);
-  ctx.shadowBlur = 0;
+  ctx.shadowBlur = 10;
+  ctx.shadowColor = "grey";
+ 
+
   ctx.strokeStyle = "grey"
   ctx.stroke();
 
