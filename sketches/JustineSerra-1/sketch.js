@@ -4,7 +4,7 @@ import { Spring } from "countdown-utils"
 const { renderer, input, math, run, finish, audio} = createEngine()
 const { ctx, canvas } = renderer
 
-// sounds
+// sound
 const lightSwitchSound = await audio.load("assets/lightswitch.mp3")
 const applauseSound = await audio.load("assets/applause-01.mp3")
 

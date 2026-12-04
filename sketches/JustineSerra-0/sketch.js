@@ -6,6 +6,7 @@ const { ctx, canvas } = renderer
 
 // sounds
 const plopSound = await audio.load("assets/plop-01.mp3")
+const choirSound = await audio.load("assets/choir-03.mp3")
 
 run(update)
 
@@ -133,12 +134,15 @@ const LED_HOVER_GREY = 80 // grey of the LEDs under the mouse
 const HOVER_SIZE = 2       // 1 = the mouse circle + 1 around it = 3×3 square
 
 // --- Ending (in seconds)
-const OUTRO_DELAY = 2        // wait after the last LED of the 0 is switched on
-const OUTRO_DURATION = 1.5   // how long the fade to white takes
+const OUTRO_DELAY = 0.5       // wait after the last LED of the 0 is switched on
+const OUTRO_DURATION = 0.5   // how long the background fade to white takes
+const COLOR_HOLD = 1         // the colored LEDs of the 0 stay colored this long on the white background
+const COLOR_FADE = 0.5       // then how long they take to turn white
 const OUTRO_GLOW = 80        // glow size at the very end (normal glow is 30)
 
 let time = 0 // seconds since the sketch started
 let zeroDoneTime = null // the moment the 0 was completed (null = not yet)
+let hasPlayedChoir = false // the choir plays only once, at the start of the hold
 
 function grey(value) {
   return `rgb(${value}, ${value}, ${value})`
@@ -179,14 +183,27 @@ function isZeroComplete() {
   return zeroLeds.length > 0 && zeroLeds.every((pos) => pos.on)
 }
 
+// is this LED one of the colored ones (yellow / cyan / purple)?
+function isColored(pos) {
+  return pos.on && pos.inZero
+}
+
+// how white a LED is at the end: grey LEDs follow greysWhite, colored ones colorsWhite
+function whiteAmount(pos, greysWhite, colorsWhite) {
+  return isColored(pos) ? colorsWhite : greysWhite
+}
+
 // draws a white LED on top of each LED, more and more visible with a bigger glow
-function drawWhiteLeds(amount) {
-  ctx.globalAlpha = amount
+function drawWhiteLeds(greysWhite, colorsWhite) {
   ctx.fillStyle = "white"
   ctx.shadowColor = "white"
-  ctx.shadowBlur = math.lerp(30, OUTRO_GLOW, amount)
 
   for (const pos of circles) {
+    const amount = whiteAmount(pos, greysWhite, colorsWhite)
+    if (amount === 0) continue // nothing to draw yet
+
+    ctx.globalAlpha = amount
+    ctx.shadowBlur = math.lerp(30, OUTRO_GLOW, amount)
     ctx.beginPath()
     ctx.arc(pos.x, pos.y, RADIUS, 0, 2 * Math.PI)
     ctx.fill()
@@ -195,12 +212,13 @@ function drawWhiteLeds(amount) {
   ctx.globalAlpha = 1 // reset, so it doesn't affect anything drawn after
 }
 
-// opacity: 1 = fully visible, 0 = invisible (used to fade them out at the end)
-function drawCircles(baseGrey, opacity) {
-  ctx.globalAlpha = opacity
+// at the end, each LED fades out while its white version fades in (see drawWhiteLeds)
+function drawCircles(baseGrey, greysWhite, colorsWhite) {
   ctx.shadowBlur = 30
 
   for (const pos of circles) {
+    ctx.globalAlpha = 1 - whiteAmount(pos, greysWhite, colorsWhite)
+
     // not switched on yet: grey (follows the intro fade)
     // switched on: its palette color if it's in the 0, light grey otherwise
     let color = grey(baseGrey)
@@ -242,26 +260,36 @@ function update(dt) {
     zeroDoneTime = time
   }
 
-  // outro = 0 until the delay is over, then goes 0 → 1, like the intro fade
+  // the ending, in 3 steps (each value goes 0 → 1 during its step):
+  // 1. outro:       background black → white, grey LEDs turn white in the first half
+  // 2. (hold)       the colored LEDs stay colored on the white background for COLOR_HOLD seconds
+  // 3. colorsWhite: the colored LEDs turn white too, then finish()
   let outro = 0
+  let colorsWhite = 0
   if (zeroDoneTime !== null) {
-    const start = zeroDoneTime + OUTRO_DELAY
-    outro = math.mapClamped(time, start, start + OUTRO_DURATION, 0, 1)
+    const outroStart = zeroDoneTime + OUTRO_DELAY
+    const outroEnd = outroStart + OUTRO_DURATION // the background is fully white here
+    const colorsStart = outroEnd + COLOR_HOLD
+    outro = math.mapClamped(time, outroStart, outroEnd, 0, 1)
+    colorsWhite = math.mapClamped(time, colorsStart, colorsStart + COLOR_FADE, 0, 1)
+
+    // the background just turned fully white: the 2 sec hold starts, play the choir
+    if (time >= outroEnd && !hasPlayedChoir) {
+      hasPlayedChoir = true
+      choirSound.play()
+    }
   }
 
-  // LEDs turn white in the first half of the outro, the background over the whole outro
-  const ledsWhite = math.mapClamped(outro, 0, 0.5, 0, 1)
+  const greysWhite = math.mapClamped(outro, 0, 0.5, 0, 1)
   const outroBg = math.lerp(bg, 255, outro) // black → white
 
   background(grey(outroBg))
-  // colored/grey LEDs (and their colored glow) fade out while the white ones fade in
-  drawCircles(led, 1 - ledsWhite)
-  if (ledsWhite > 0) {
-    drawWhiteLeds(ledsWhite)
-  }
+  // LEDs (and their glow) fade out while their white version fades in
+  drawCircles(led, greysWhite, colorsWhite)
+  drawWhiteLeds(greysWhite, colorsWhite)
 
   // everything is white: the sequence is over
-  if (outro === 1) {
+  if (colorsWhite === 1) {
     finish()
   }
 }
