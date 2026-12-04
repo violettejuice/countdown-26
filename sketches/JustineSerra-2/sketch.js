@@ -90,9 +90,9 @@ for (const o of chain.bodies) {
 
 }
 
-// sound
+// sounds
 const bonkSound = await audio.load("assets/bonk-01.mp3")
-const doorSound = await audio.load("assets/door-creaking-02.mp3")
+const doorSound = await audio.load("assets/door-creaking-03.mp3")
 
 run(update)
 
